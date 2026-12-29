@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDN vs Single Server Experiment</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 30px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+    }
+
+    h1 { text-align: center; }
+    .description {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .sources {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .source {
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 7px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+      margin: 5px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .server-button { background: #16834a; }
+
+    .results {
+      margin-top: 30px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+
+    th { background: #edf1f7; }
+
+    .summary {
+      background: #eef5ff;
+      padding: 18px;
+      margin-top: 25px;
+      border-radius: 8px;
+    }
+
+    #status {
+      text-align: center;
+      margin: 20px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 650px) {
+      .sources { grid-template-columns: 1fr; }
+      body { padding: 10px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h1>CDN vs Single Server</h1>
+
+    <p class="description">
+      Comparing content delivery performance using jQuery 3.7.1
+    </p>
+
+    <div class="sources">
+
+      <div class="source">
+        <h2>🌍 Public CDN</h2>
+        <p>jsDelivr CDN</p>
+        <button id="cdnButton" onclick="runTest('cdn')">
+          Test CDN (10 Runs)
+        </button>
+      </div>
+
+      <div class="source">
+        <h2>🖥️ Single Origin Server</h2>
+        <p>Local Express Server</p>
+        <button class="server-button" id="serverButton"
+          onclick="runTest('server')">
+          Test Server (10 Runs)
+        </button>
+      </div>
+
+    </div>
+
+    <div id="status">Ready to start the experiment.</div>
+
+    <div class="results">
+      <h2>Test Results</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Run</th>
+            <th>Load Time (ms)</th>
+            <th>Size (KB)</th>
+            <th>Cache Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="summary">
+      <h2>Performance Summary</h2>
+      <p id="cdnAverage">CDN Average: Not tested</p>
+      <p id="serverAverage">Server Average: Not tested</p>
+      <p id="comparison">Comparison: Waiting for results</p>
+    </div>
+
+  </div>
+
+  <script>
+    const CDN_URL =
+      "https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js";
+
+    const SERVER_URL = "/jquery.min.js";
+
+    const results = {
+      cdn: [],
+      server: []
+    };
+
+    async function runTest(source) {
+
+      const cdnButton = document.getElementById("cdnButton");
+      const serverButton = document.getElementById("serverButton");
+
+      if (cdnButton.disabled || serverButton.disabled) return;
+
+      cdnButton.disabled = true;
+      serverButton.disabled = true;
+
+      const url = source === "cdn" ? CDN_URL : SERVER_URL;
+      const sourceName = source === "cdn" ? "CDN" : "Origin Server";
+
+      document.getElementById("status").textContent =
+        `Testing ${sourceName}...`;
+
+      results[source] = [];
+
+      for (let i = 1; i <= 10; i++) {
+
+        const startTime = performance.now();
+
+        try {
+          const response = await fetch(url, {
+            cache: "no-store"
+          });
+
+          const data = await response.arrayBuffer();
+
+          const endTime = performance.now();
+          const duration = endTime - startTime;
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const size = data.byteLength / 1024;
+
+          const cacheStatus =
+            response.headers.get("cf-cache-status") ||
+            response.headers.get("x-cache") ||
+            response.headers.get("age") ||
+            "Not exposed";
+
+          const result = {
+            run: i,
+            time: duration,
+            size: size,
+            cache: cacheStatus
+          };
+
+          results[source].push(result);
+
+          const row = document.createElement("tr");
+
+          row.innerHTML = `
+            <td>${sourceName}</td>
+            <td>${i}</td>
+            <td>${duration.toFixed(2)}</td>
+            <td>${size.toFixed(2)}</td>
+            <td>${cacheStatus}</td>
+          `;
+
+          document.getElementById("resultsBody").appendChild(row);
+
+        } catch (error) {
+          document.getElementById("status").textContent =
+            `Error during run ${i}: ${error.message}`;
+          break;
+        }
+      }
+
+      updateSummary();
+
+      cdnButton.disabled = false;
+      serverButton.disabled = false;
+
+      document.getElementById("status").textContent =
+        `${sourceName} testing completed.`;
+    }
+
+    function updateSummary() {
+
+      function average(items) {
+        if (!items.length) return null;
+
+        return items.reduce((sum, item) => sum + item.time, 0)
+          / items.length;
+      }
+
+      const cdnAvg = average(results.cdn);
+      const serverAvg = average(results.server);
+
+      document.getElementById("cdnAverage").textContent =
+        cdnAvg === null ? "CDN Average: Not tested" :
+        `CDN Average: ${cdnAvg.toFixed(2)} ms`;
+
+      document.getElementById("serverAverage").textContent =
+        serverAvg === null ? "Server Average: Not tested" :
+        `Server Average: ${serverAvg.toFixed(2)} ms`;
+
+      const comparison = document.getElementById("comparison");
+
+      if (cdnAvg !== null && serverAvg !== null) {
+
+        const faster = cdnAvg < serverAvg ? "CDN" : "Origin Server";
+
+        const difference =
+          Math.abs(cdnAvg - serverAvg).toFixed(2);
+
+        comparison.textContent =
+          `${faster} was faster by ${difference} ms on average.`;
+      }
+    }
+  </script>
+
+</body>
+</html>
