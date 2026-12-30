@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Portal - Monolithic</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3a8a;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .profile h2 {
+            color: #2563eb;
+        }
+
+        .profile p {
+            color: #444;
+            line-height: 1.6;
+        }
+
+        .courses h2 {
+            color: #059669;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f0fdf4;
+            border-radius: 6px;
+            color: #444;
+        }
+
+        .grades h2 {
+            color: #d97706;
+        }
+
+        .grade {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #fffbeb;
+            border-radius: 6px;
+        }
+
+        .score {
+            font-weight: bold;
+            color: #059669;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Student Portal</h1>
+
+    <main class="container">
+
+        <section>
+            <div class="card profile">
+                <h2>Student Profile</h2>
+
+                <p>
+                    <strong>Name:</strong> Shahd Mdoukh
+                </p>
+
+                <p>
+                    <strong>Program:</strong> Master's in IT
+                </p>
+
+                <p>
+                    <strong>University:</strong>
+                    Islamic University of Gaza
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <div class="card courses">
+                <h2>Courses</h2>
+
+                <ul>
+                    <li>Advanced Web Computing</li>
+                    <li>Software Engineering</li>
+                    <li>Cloud Computing</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <div class="card grades">
+                <h2>Student Grades</h2>
+
+                <div class="grade">
+                    <span>Advanced Web Computing</span>
+                    <span class="score">92%</span>
+                </div>
+
+                <div class="grade">
+                    <span>Software Engineering</span>
+                    <span class="score">88%</span>
+                </div>
+
+                <div class="grade">
+                    <span>Cloud Computing</span>
+                    <span class="score">95%</span>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

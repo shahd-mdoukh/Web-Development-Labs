@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - Micro Frontends</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3a8a;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+    </style>
+
+    <script src="http://127.0.0.1:4001/profile.js" defer></script>
+    <script src="http://127.0.0.1:4002/courses.js" defer></script>
+    <script src="http://127.0.0.1:4003/grades.js" defer></script>
+</head>
+
+<body>
+
+    <h1>Student Portal</h1>
+
+    <main class="container">
+
+        <section>
+            <student-profile></student-profile>
+        </section>
+
+        <section>
+            <student-courses></student-courses>
+        </section>
+
+        <section>
+            <student-grades></student-grades>
+        </section>
+
+    </main>
+
+</body>
+</html>
