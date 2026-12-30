@@ -1,0 +1,1 @@
+{"name":"matrix-lab","private":true,"scripts":{"start":"asc matrix.ts -O3 -o matrix.wasm && http-server . -a 127.0.0.1 -p 5006 -c-1"},"devDependencies":{"assemblyscript":"0.27.31","http-server":"14.1.1"}}
